@@ -3027,3 +3027,202 @@ This is a fundamental AWS security best practice.
 
 ---------------------
 
+# **EC2 Instance Purchasing Options**
+
+**Core idea:** AWS offers different EC2 purchasing options to balance **cost, flexibility, availability, and hardware control**. Choose based on how long your workload runs and whether it can tolerate interruption.
+
+## **I. 🧠 The 6 purchasing options**
+
+| Option                      | What it means                                                                                 | Best suited for                                          |
+| --------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **On-Demand**               | Pay for compute as you use it. No long-term commitment.                                       | Short, unpredictable workloads                           |
+| **Reserved Instances (RI)** | Commit to specific usage attributes for 1 or 3 years for a discount.                          | Long-running, predictable workloads                      |
+| **Savings Plans**           | Commit to a fixed hourly spend ($/hour) for 1 or 3 years.                                     | Long-running workloads needing more flexibility          |
+| **Spot Instances**          | Use spare AWS capacity at a large discount, but AWS can interrupt it.                         | Fault-tolerant, flexible workloads                       |
+| **Dedicated Hosts**         | Reserve an entire physical server for your use.                                               | Compliance and server-bound software licensing           |
+| **Dedicated Instances**     | Run instances on hardware dedicated to your account, without control over physical placement. | Workloads requiring dedicated hardware                   |
+| **Capacity Reservations**   | Reserve EC2 capacity in a specific Availability Zone.                                         | Workloads that must be able to launch in a particular AZ |
+
+## **II. 🎯 Understand each option**
+
+### **1. On-Demand**
+
+- No upfront payment or long-term commitment.
+- Pay for what you use.
+- Generally the most expensive option per unit of compute.
+- Good when workload duration or demand is unpredictable.
+
+**Example:** Temporarily launch an EC2 instance to test an application.
+
+### **2. Reserved Instances**
+
+- Commit for **1 or 3 years**.
+- Discount in exchange for predictable, long-term usage.
+- Standard RI: less flexibility in changing its attributes.
+- Convertible RI: allows changes to attributes such as instance family, OS, tenancy and scope, subject to AWS exchange rules.
+- Payment options: All Upfront, Partial Upfront, or No Upfront.
+- Regional or zonal scope:
+  - Regional: pricing benefit across the Region; no specific AZ capacity reservation.
+  - Zonal: reserves capacity in a specific AZ.
+
+**Example:** A database server expected to run continuously for years.
+
+### **3. Savings Plans**
+
+- Commit to a specific **hourly spend**, not a specific instance size.
+- Commit for 1 or 3 years.
+- Usage beyond your commitment is charged at On-Demand rates.
+- More flexible than Reserved Instances, depending on the Savings Plan type.
+
+**Example:** Commit to $10/hour of eligible compute usage while changing instance sizes as needed.
+
+### **4. Spot Instances**
+
+- Use spare AWS EC2 capacity at potentially very large discounts.
+- AWS can interrupt your instance when capacity is needed back or other Spot conditions apply.
+- Suitable for workloads that can handle interruptions.
+
+**Examples:**
+
+- Batch processing
+- Data analysis
+- Image processing
+- Distributed workloads
+
+**Avoid:** Critical workloads that cannot tolerate interruption, or databases requiring continuous availability.
+
+### **5. Dedicated Hosts**
+
+- You get an entire physical server dedicated to your use.
+- Provides visibility and control over instance placement on the host.
+- Useful for compliance requirements and eligible existing server-bound software licences.
+- Available On-Demand or with reservations.
+
+**Example:** A company needs to use existing software licences based on physical CPU sockets or cores.
+
+### **6. Dedicated Instances**
+
+- Instances run on hardware dedicated to your account.
+- You do not control placement at the physical server level.
+- Other instances from your own account may share the hardware.
+- You do not get the same physical-server visibility and control as Dedicated Hosts.
+
+### **7. Capacity Reservations**
+
+- Reserve capacity in a **specific Availability Zone**.
+- No fixed duration commitment; you can modify or cancel the reservation.
+- No discount: charged at On-Demand rates, even if you don't launch an instance.
+- Can be combined with eligible Regional Reserved Instances or Savings Plans for billing discounts.
+
+**Example:** Your application must launch an EC2 instance in a particular AZ, and you need capacity assurance.
+
+## **III. ⚖️ Most important differences**
+
+These are the distinctions you should remember:
+
+| Comparison                                | Key difference                                                                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Reserved Instance vs Savings Plan         | RI commits to an instance configuration; Savings Plan commits to hourly spending.                                              |
+| Standard RI vs Convertible RI             | Standard offers greater discounts but less flexibility; Convertible allows eligible configuration exchanges for less discount. |
+| Spot vs On-Demand                         | Spot is cheaper but interruptible; On-Demand is not subject to Spot interruptions.                                             |
+| Dedicated Host vs Dedicated Instance      | Host gives control and visibility over the physical server; Dedicated Instance does not.                                       |
+| Reserved Instance vs Capacity Reservation | RI primarily provides a billing discount; Capacity Reservation guarantees capacity in a specific AZ.                           |
+
+**Important Savings Plans distinction:**
+
+There are two types:
+
+- **EC2 Instance Savings Plans:** Commit to an instance family in a Region. Flexible across sizes, OS and tenancy.
+- **Compute Savings Plans:** More flexible across instance families, Regions, OS and tenancy; also apply to eligible Fargate and Lambda usage.
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Savings Plans+2
+
+## **IV. 🏗️ How to choose: Practical decision guide**
+
+| Your requirement                                        | Choose               |
+| ------------------------------------------------------- | -------------------- |
+| Unpredictable workload, no commitment                   | On-Demand            |
+| Stable EC2 usage for 1–3 years                          | Reserved Instance    |
+| Stable compute spending, but need flexibility           | Savings Plan         |
+| Cheapest compute, workload can be interrupted           | Spot                 |
+| Need an entire physical server / server-bound licensing | Dedicated Host       |
+| Need single-tenant hardware without host-level control  | Dedicated Instance   |
+| Must guarantee capacity in a particular AZ              | Capacity Reservation |
+
+## **V. ⚠️ Important points and corrections**
+
+1\. **Discount percentages are not fixed.** The instructor's figures (72%, 66%, 90%, etc.) are examples. Actual discounts depend on the purchasing option, configuration and current pricing.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Savings Plans+1
+
+
+
+2\. **Reserved Instances cost money even if you don't use them.** You commit for the entire term.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Amazon Elastic Compute Cloud
+
+
+
+3\. **Capacity Reservations are not discounts.** You pay On-Demand rates even when reserved capacity is unused.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Amazon Elastic Compute Cloud
+
+
+
+4\. **Spot interruption is not only about price.** AWS can reclaim capacity when needed. AWS generally provides a two-minute interruption notice.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Amazon Elastic Compute Cloud+1
+
+
+
+5\. **Reserved Instance Marketplace:** Standard Reserved Instances can be sold through the AWS Reserved Instance Marketplace, subject to its requirements.
+
+6\. **On-Demand billing:** Current AWS billing has a 60-second minimum for running On-Demand instances, followed by per-second billing where supported. The exact billing rules depend on the platform.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.aws.amazon.com\&sz=32)
+
+Amazon Elastic Compute Cloud
+
+
+
+## **VI. 🧑‍💻 Engineer mental model**
+
+Think of EC2 purchasing as answering three separate questions:
+
+```
+1. How do I want to pay?
+   On-Demand / Reserved / Savings Plans / Spot
+
+2. Do I need guaranteed capacity?
+   Capacity Reservation
+
+3. Do I need dedicated physical hardware?
+   Dedicated Host / Dedicated Instance
+```
+
+**One important architectural lesson:** These options aren't always mutually exclusive. For example, you can combine a Capacity Reservation with an eligible Savings Plan to get both capacity assurance and a billing discount.
+
+## **VII. 📝 Memory Card**
+
+- **On-Demand:** Pay as you go.
+- **Reserved:** Commit to configuration for a discount.
+- **Savings Plans:** Commit to hourly spending for a discount.
+- **Spot:** Cheapest option, but interruptible.
+- **Dedicated Host:** Entire physical server.
+- **Dedicated Instance:** Hardware dedicated to your account.
+- **Capacity Reservation:** Guaranteed EC2 capacity in a specific AZ, not a discount.
+
+**For Data Engineering, especially remember Spot:** It can reduce the cost of fault-tolerant batch processing, distributed data processing and workloads that can resume after interruption.
+
+
+---------------
